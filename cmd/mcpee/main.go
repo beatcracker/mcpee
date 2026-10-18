@@ -80,7 +80,7 @@ func main() {
 		log.Error("catalog projection failed", "error", err)
 		os.Exit(1)
 	}
-	server := mcpee.NewMCPServer(catalog, log)
+	server := mcpee.NewMCPServer(catalog, cfg.Instructions, log)
 	httpServer := &http.Server{Addr: cfg.Listen, Handler: mcpee.HTTPHandler(server)}
 	go func() {
 		<-ctx.Done()

@@ -18,8 +18,11 @@ type catalogReconciler interface {
 	setCatalogReconciler(func([]*mcp.Tool) error)
 }
 
-func NewMCPServer(c *Catalog, log *slog.Logger) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: serverName, Version: Version}, nil)
+func NewMCPServer(c *Catalog, instructions string, log *slog.Logger) *mcp.Server {
+	s := mcp.NewServer(
+		&mcp.Implementation{Name: serverName, Version: Version},
+		&mcp.ServerOptions{Instructions: instructions},
+	)
 
 	handler := func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		route, ok := c.Lookup(req.Params.Name)

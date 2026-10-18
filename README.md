@@ -44,6 +44,10 @@ Use `mcpee -t` to validate the configuration without starting backends. Failures
 ```yaml
 listen: 127.0.0.1:8080
 
+instructions: |
+  This server provides tools on my local machine.
+  Prefer specialized tools over generic shell commands.
+
 backends:
   - name: exec
     command: fs-mcp-rs
@@ -60,6 +64,7 @@ backends:
     max_frame_size: 32MiB
 ```
 
+- `instructions` - custom [server instructions](https://blog.modelcontextprotocol.io/posts/2025-11-03-using-server-instructions/). Clients may ignore this.
 - `cwd` defaults to mcpee's current working directory, resolved to an absolute path.
 - `inherit_env` defaults to `true`. Configured `env` values override inherited values.
 - `max_frame_size` accepts bytes or human-readable sizes like `33554432`, `32MB`, `32MiB`, or `-3KiB`.

@@ -12,8 +12,9 @@ import (
 var defaultEndpoint = "127.0.0.1:8080"
 
 type Config struct {
-	Listen   string
-	Backends []BackendConfig
+	Listen       string
+	Instructions string
+	Backends     []BackendConfig
 }
 
 type BackendConfig struct {
@@ -27,8 +28,9 @@ type BackendConfig struct {
 }
 
 type fileConfig struct {
-	Listen   string              `yaml:"listen"`
-	Backends []fileBackendConfig `yaml:"backends"`
+	Listen       string              `yaml:"listen"`
+	Instructions string              `yaml:"instructions"`
+	Backends     []fileBackendConfig `yaml:"backends"`
 }
 
 type fileBackendConfig struct {
@@ -61,8 +63,9 @@ func LoadConfig(path string) (Config, error) {
 	}
 
 	c := Config{
-		Listen:   raw.Listen,
-		Backends: make([]BackendConfig, 0, len(raw.Backends)),
+		Listen:       raw.Listen,
+		Instructions: raw.Instructions,
+		Backends:     make([]BackendConfig, 0, len(raw.Backends)),
 	}
 	seen := map[string]bool{}
 	for i, b := range raw.Backends {

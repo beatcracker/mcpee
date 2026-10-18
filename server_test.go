@@ -21,7 +21,7 @@ func TestRoutingForwardsArgumentsAndResult(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := NewMCPServer(c, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s := NewMCPServer(c, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 	st, ct := mcp.NewInMemoryTransports()
 	ss, err := s.Connect(context.Background(), st, nil)
 	if err != nil {
@@ -60,6 +60,31 @@ func TestRoutingForwardsArgumentsAndResult(t *testing.T) {
 	}
 }
 
+func TestServerInstructions(t *testing.T) {
+	c, err := ProjectCatalog(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	instructions := "Use local tools.\nPrefer specialized ones.\n"
+	s := NewMCPServer(c, instructions, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	st, ct := mcp.NewInMemoryTransports()
+	ss, err := s.Connect(context.Background(), st, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ss.Close()
+	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil)
+	cs, err := client.Connect(context.Background(), ct, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cs.Close()
+	result := cs.InitializeResult()
+	if result == nil || result.Instructions != instructions {
+		t.Fatalf("initialize result = %#v, want instructions %q", result, instructions)
+	}
+}
+
 func TestCancellationPropagates(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -85,7 +110,7 @@ func TestServerReconcilesBackendTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := NewMCPServer(c, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s := NewMCPServer(c, "", slog.New(slog.NewTextHandler(io.Discard, nil)))
 
 	st, ct := mcp.NewInMemoryTransports()
 	ss, err := s.Connect(context.Background(), st, nil)

@@ -33,6 +33,9 @@ func TestLoadConfigDefaults(t *testing.T) {
 	if len(c.Backends) != 1 {
 		t.Fatalf("backends = %d, want 1", len(c.Backends))
 	}
+	if c.Instructions != "" {
+		t.Fatalf("instructions = %q, want empty", c.Instructions)
+	}
 
 	b := c.Backends[0]
 	wantCwd, err := os.Getwd()
@@ -50,6 +53,24 @@ func TestLoadConfigDefaults(t *testing.T) {
 	}
 	if got := b.EffectiveMaxFrameBytes(); got != mcp.DefaultMaxLineLength {
 		t.Fatalf("effective max frame bytes = %d, want %d", got, mcp.DefaultMaxLineLength)
+	}
+}
+
+func TestLoadConfigInstructions(t *testing.T) {
+	p := writeTestConfig(t, `instructions: |
+  Use tools on this machine.
+  Prefer specialized tools.
+backends:
+  - name: test
+    command: test-backend
+`)
+	c, err := LoadConfig(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "Use tools on this machine.\nPrefer specialized tools.\n"
+	if c.Instructions != want {
+		t.Fatalf("instructions = %q, want %q", c.Instructions, want)
 	}
 }
 
