@@ -3,7 +3,7 @@ lockfile = true
 lockfile_platforms = ["linux-x64", "macos-arm64", "windows-x64"]
 
 [tools]
-go = "1.27.1"
+go = "1.27.5"
 "aqua:rvben/rumdl" = "latest"
 "aqua:tamasfe/taplo" = "latest"
 
